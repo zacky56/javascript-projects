@@ -1,0 +1,19 @@
+{
+  "expenses": [
+    {
+      "id": 1,
+      "date": "2026-05-09",
+      "amount": 250,
+      "description": "Lunch at Java",
+      "category": "food"
+    },
+    {
+      "id": 2,
+      "date": "2026-05-09",
+      "amount": 5000,
+      "description": "Monthly rent",
+      "category": "rent"
+    }
+  ],
+  "budget": 50000
+}

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Generator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0f0f1a;
+    font-family: 'Segoe UI', sans-serif;
+    color: #e0e0e0;
+  }
+
+  .card {
+    background: #1a1a2e;
+    border: 1px solid #2a2a4a;
+    border-radius: 16px;
+    padding: 2rem;
+    width: 420px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #a78bfa;
+    letter-spacing: 0.5px;
+  }
+
+  .output-box {
+    background: #0f0f1a;
+    border: 1px solid #3a3a5a;
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    min-height: 56px;
+  }
+
+  #password-display {
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    color: #7dd3fc;
+    word-break: break-all;
+    flex: 1;
+    padding-right: 0.5rem;
+  }
+
+  .copy-btn {
+    background: none;
+    border: 1px solid #4a4a7a;
+    border-radius: 6px;
+    color: #a78bfa;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .copy-btn:hover { background: #2a2a4a; }
+  .copy-btn.copied { color: #4ade80; border-color: #4ade80; }
+
+  .strength-bar-wrap {
+    margin-bottom: 1.5rem;
+  }
+
+  .strength-label {
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .strength-bar {
+    height: 6px;
+    background: #2a2a4a;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .strength-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s, background 0.3s;
+    width: 0%;
+  }
+
+  .section-label {
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  input[type=range] {
+    flex: 1;
+    accent-color: #a78bfa;
+    height: 4px;
+  }
+
+  #length-val {
+    font-weight: 600;
+    color: #a78bfa;
+    min-width: 28px;
+    text-align: right;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #0f0f1a;
+    border: 1px solid #2a2a4a;
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    user-select: none;
+  }
+
+  .option:hover { border-color: #a78bfa; }
+  .option input[type=checkbox] { accent-color: #a78bfa; width: 16px; height: 16px; }
+  .option span { font-size: 0.85rem; }
+
+  .btn-generate {
+    width: 100%;
+    background: #a78bfa;
+    color: #0f0f1a;
+    border: none;
+    border-radius: 10px;
+    padding: 0.85rem;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-generate:hover { background: #c4b5fd; }
+  .btn-generate:active { transform: scale(0.98); }
+
+  .history {
+    margin-top: 1.5rem;
+    border-top: 1px solid #2a2a4a;
+    padding-top: 1rem;
+  }
+
+  .history h3 {
+    font-size: 0.8rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.6rem;
+  }
+
+  .history-list {
+    list-style: none;
+    max-height: 100px;
+    overflow-y: auto;
+  }
+
+  .history-list li {
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    color: #555;
+    padding: 2px 0;
+    border-bottom: 1px solid #1a1a2e;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .history-list li:hover { color: #7dd3fc; }
+
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #4ade80;
+    color: #0f0f1a;
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>🔐 Password Generator</h1>
+
+  <div class="output-box">
+    <span id="password-display">Click Generate</span>
+    <button class="copy-btn" id="copy-btn" onclick="copyPassword()">Copy</button>
+  </div>
+
+  <div class="strength-bar-wrap">
+    <div class="strength-label">
+      <span>Strength</span>
+      <span id="strength-text">—</span>
+    </div>
+    <div class="strength-bar">
+      <div class="strength-fill" id="strength-fill"></div>
+    </div>
+  </div>
+
+  <div class="section-label">Length</div>
+  <div class="slider-row">
+    <input type="range" id="length" min="6" max="64" value="16"
+           oninput="document.getElementById('length-val').textContent=this.value">
+    <span id="length-val">16</span>
+  </div>
+
+  <div class="section-label">Include</div>
+  <div class="options-grid">
+    <label class="option">
+      <input type="checkbox" id="opt-upper" checked>
+      <span>Uppercase A–Z</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" id="opt-lower" checked>
+      <span>Lowercase a–z</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" id="opt-numbers" checked>
+      <span>Numbers 0–9</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" id="opt-symbols" checked>
+      <span>Symbols !@#$</span>
+    </label>
+  </div>
+
+  <button class="btn-generate" onclick="generate()">Generate Password</button>
+
+  <div class="history">
+    <h3>History (click to copy)</h3>
+    <ul class="history-list" id="history-list"></ul>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+  const UPPER   = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const LOWER   = 'abcdefghijklmnopqrstuvwxyz';
+  const NUMBERS = '0123456789';
+  const SYMBOLS = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+  let history = [];
+
+  function generate() {
+    const len     = parseInt(document.getElementById('length').value);
+    const useUp   = document.getElementById('opt-upper').checked;
+    const useLo   = document.getElementById('opt-lower').checked;
+    const useNum  = document.getElementById('opt-numbers').checked;
+    const useSym  = document.getElementById('opt-symbols').checked;
+
+    let charset = '';
+    if (useUp)  charset += UPPER;
+    if (useLo)  charset += LOWER;
+    if (useNum) charset += NUMBERS;
+    if (useSym) charset += SYMBOLS;
+
+    if (!charset) {
+      document.getElementById('password-display').textContent = 'Select at least one option';
+      return;
+    }
+
+    // Guarantee at least one char from each selected set
+    let password = '';
+    if (useUp)  password += UPPER [Math.floor(Math.random() * UPPER.length)];
+    if (useLo)  password += LOWER [Math.floor(Math.random() * LOWER.length)];
+    if (useNum) password += NUMBERS[Math.floor(Math.random() * NUMBERS.length)];
+    if (useSym) password += SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+
+    for (let i = password.length; i < len; i++) {
+      password += charset[Math.floor(Math.random() * charset.length)];
+    }
+
+    // Shuffle
+    password = password.split('').sort(() => Math.random() - 0.5).join('');
+
+    document.getElementById('password-display').textContent = password;
+    updateStrength(password, useUp, useLo, useNum, useSym);
+    addHistory(password);
+
+    const btn = document.getElementById('copy-btn');
+    btn.classList.remove('copied');
+    btn.textContent = 'Copy';
+  }
+
+  function updateStrength(pw, useUp, useLo, useNum, useSym) {
+    let score = 0;
+    if (pw.length >= 8)  score++;
+    if (pw.length >= 12) score++;
+    if (pw.length >= 20) score++;
+    if (useUp && useLo)  score++;
+    if (useNum)          score++;
+    if (useSym)          score++;
+
+    const fill = document.getElementById('strength-fill');
+    const text = document.getElementById('strength-text');
+    const pct  = Math.min((score / 6) * 100, 100);
+
+    fill.style.width = pct + '%';
+
+    if (score <= 2) {
+      fill.style.background = '#f87171';
+      text.textContent = 'Weak';
+      text.style.color = '#f87171';
+    } else if (score <= 4) {
+      fill.style.background = '#fbbf24';
+      text.textContent = 'Fair';
+      text.style.color = '#fbbf24';
+    } else if (score <= 5) {
+      fill.style.background = '#34d399';
+      text.textContent = 'Strong';
+      text.style.color = '#34d399';
+    } else {
+      fill.style.background = '#4ade80';
+      text.textContent = 'Very Strong';
+      text.style.color = '#4ade80';
+    }
+  }
+
+  function addHistory(pw) {
+    history.unshift(pw);
+    if (history.length > 5) history.pop();
+    const list = document.getElementById('history-list');
+    list.innerHTML = history.map(p =>
+      `<li onclick="copyDirect('${p}')">${p}</li>`
+    ).join('');
+  }
+
+  function copyPassword() {
+    const pw = document.getElementById('password-display').textContent;
+    if (pw === 'Click Generate' || pw === 'Select at least one option') return;
+    navigator.clipboard.writeText(pw).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      showToast();
+    });
+  }
+
+  function copyDirect(pw) {
+    navigator.clipboard.writeText(pw).then(showToast);
+  }
+
+  function showToast() {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1500);
+  }
+
+  // Generate one on load
+  generate();
+</script>
+</body>
+</html>
